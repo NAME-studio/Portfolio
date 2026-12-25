@@ -80,9 +80,9 @@ h1 span:last-child{color:var(--gold)}
 .price-section{padding:80px 40px;border-top:3px solid var(--gold);scroll-margin-top:80px}
 @media(max-width:600px){.price-section{padding:52px 18px}}
 .price-list{border-top:1px solid var(--line)}
-.price-row{display:grid;grid-template-columns:56px 1fr auto auto;gap:24px;padding:24px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:background .3s ease,padding .3s ease}
+.price-row{display:grid;grid-template-columns:56px 1fr auto auto 18px;gap:24px;padding:24px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;align-items:baseline;transition:background .3s ease,padding .3s ease}
 @media(hover:hover){.price-row:hover{background:var(--black-2);padding-left:12px}}
-@media(max-width:700px){.price-row{grid-template-columns:32px 1fr auto;gap:12px;padding:18px 0}.price-row .price-time{display:none}}
+@media(max-width:700px){.price-row{grid-template-columns:32px 1fr auto;gap:12px;padding:18px 0}.price-row .price-time,.price-go{display:none}}
 .price-num{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.1em}
 .price-name{font-family:var(--display);font-size:30px;letter-spacing:.04em;color:var(--white);transition:color .3s;line-height:1.05;overflow-wrap:break-word}
 @media(hover:hover){.price-row:hover .price-name{color:var(--gold)}}
@@ -145,9 +145,23 @@ footer{padding:48px 40px 28px;background:var(--black-2)}
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s ease}
 .reveal.in{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ---------- DESIGN UPGRADE ---------- */
+.skip-link{position:fixed;left:12px;top:-64px;z-index:200;padding:10px 18px;background:var(--gold);color:var(--black);font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;text-decoration:none;transition:top .3s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero-status{display:inline-flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#4f8a5b;box-shadow:0 0 0 4px rgba(79,138,91,.18);flex-shrink:0}
+.hero-status.closed .status-dot{background:#d0503f;box-shadow:0 0 0 4px rgba(208,80,63,.18)}
+.price-go{font-family:var(--mono);font-size:14px;color:var(--gold);opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s;white-space:nowrap}
+@media(hover:hover){.price-row:hover .price-go{opacity:1;transform:translateX(0)}}
+.price-row:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.msg.error{color:#ff8a7a}
 </style>
 </head>
 <body>
+
+<a class="skip-link" href="#services">Перейти к услугам</a>
 
 <div class="ticker">
   <div class="ticker-track">
@@ -167,7 +181,7 @@ footer{padding:48px 40px 28px;background:var(--black-2)}
 </header>
 
 <section class="hero">
-  <div class="hero-meta"><span>01 / Мужской барбершоп</span><span>пн–вс · 10:00–21:00</span></div>
+  <div class="hero-meta"><span>01 / Мужской барбершоп</span><span>пн–вс · 10:00–21:00</span><span class="hero-status" id="openStatus"><span class="status-dot"></span><span class="status-text">Открыто до 21:00</span></span></div>
   <div class="hero-number" aria-hidden="true">08</div>
   <h1 class="reveal"><span>ДЕРЖИ</span><span>ФОРМУ</span></h1>
   <div class="hero-bottom reveal">
@@ -179,14 +193,14 @@ footer{padding:48px 40px 28px;background:var(--black-2)}
 <section class="price-section" id="services">
   <div class="section-label"><span>02 / Услуги</span><span class="line"></span><span>2026</span></div>
   <div class="price-list">
-    <div class="price-row reveal"><span class="price-num">01</span><span class="price-name">МУЖСКАЯ СТРИЖКА</span><span class="price-time">60 мин</span><span class="price-val">1 800 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">02</span><span class="price-name">СТРИЖКА МАШИНКОЙ</span><span class="price-time">30 мин</span><span class="price-val">1 000 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">03</span><span class="price-name">ОФОРМЛЕНИЕ БОРОДЫ</span><span class="price-time">40 мин</span><span class="price-val">1 200 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">04</span><span class="price-name">БРИТЬЁ ОПАСНОЙ БРИТВОЙ</span><span class="price-time">50 мин</span><span class="price-val">1 500 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">05</span><span class="price-name">СТРИЖКА + БОРОДА</span><span class="price-time">90 мин</span><span class="price-val">2 600 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">06</span><span class="price-name">ДЕТСКАЯ СТРИЖКА</span><span class="price-time">до 10 лет</span><span class="price-val">1 200 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">07</span><span class="price-name">КАМУФЛЯЖ СЕДИНЫ</span><span class="price-time">30 мин</span><span class="price-val">900 ₽</span></div>
-    <div class="price-row reveal"><span class="price-num">08</span><span class="price-name">ОТЕЦ + СЫН</span><span class="price-time">100 мин</span><span class="price-val">2 700 ₽</span></div>
+    <button type="button" class="price-row reveal" data-service="Мужская стрижка — 1 800 ₽"><span class="price-num">01</span><span class="price-name">МУЖСКАЯ СТРИЖКА</span><span class="price-time">60 мин</span><span class="price-val">1 800 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Стрижка машинкой — 1 000 ₽"><span class="price-num">02</span><span class="price-name">СТРИЖКА МАШИНКОЙ</span><span class="price-time">30 мин</span><span class="price-val">1 000 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Оформление бороды — 1 200 ₽"><span class="price-num">03</span><span class="price-name">ОФОРМЛЕНИЕ БОРОДЫ</span><span class="price-time">40 мин</span><span class="price-val">1 200 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Бритьё опасной бритвой — 1 500 ₽"><span class="price-num">04</span><span class="price-name">БРИТЬЁ ОПАСНОЙ БРИТВОЙ</span><span class="price-time">50 мин</span><span class="price-val">1 500 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Стрижка + борода — 2 600 ₽"><span class="price-num">05</span><span class="price-name">СТРИЖКА + БОРОДА</span><span class="price-time">90 мин</span><span class="price-val">2 600 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Детская стрижка — 1 200 ₽"><span class="price-num">06</span><span class="price-name">ДЕТСКАЯ СТРИЖКА</span><span class="price-time">до 10 лет</span><span class="price-val">1 200 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Камуфляж седины — 900 ₽"><span class="price-num">07</span><span class="price-name">КАМУФЛЯЖ СЕДИНЫ</span><span class="price-time">30 мин</span><span class="price-val">900 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
+    <button type="button" class="price-row reveal" data-service="Отец + сын — 2 700 ₽"><span class="price-num">08</span><span class="price-name">ОТЕЦ + СЫН</span><span class="price-time">100 мин</span><span class="price-val">2 700 ₽</span><span class="price-go" aria-hidden="true">→</span></button>
   </div>
 </section>
 
@@ -220,6 +234,9 @@ footer{padding:48px 40px 28px;background:var(--black-2)}
           <option>Оформление бороды — 1 200 ₽</option>
           <option>Бритьё опасной бритвой — 1 500 ₽</option>
           <option>Стрижка + борода — 2 600 ₽</option>
+          <option>Детская стрижка — 1 200 ₽</option>
+          <option>Камуфляж седины — 900 ₽</option>
+          <option>Отец + сын — 2 700 ₽</option>
         </select>
       </div>
       <button type="submit">ОТПРАВИТЬ ЗАЯВКУ</button>
@@ -260,11 +277,71 @@ footer{padding:48px 40px 28px;background:var(--black-2)}
     reveals.forEach(function(el){ el.classList.add('in'); });
   }
 
+  /* ---------- OPEN / CLOSED STATUS ---------- */
+  (function(){
+    var el = document.getElementById('openStatus');
+    if (!el) return;
+    var now = new Date();
+    var mins = now.getHours() * 60 + now.getMinutes();
+    var open = 10 * 60, close = 21 * 60;
+    var closed = !(mins >= open && mins < close);
+    var text = closed
+      ? (mins < open ? 'Закрыто · откроемся в 10:00' : 'Закрыто · откроемся завтра в 10:00')
+      : 'Открыто до 21:00';
+    el.classList.toggle('closed', closed);
+    var t = el.querySelector('.status-text');
+    if (t) t.textContent = text;
+  })();
+
+  /* ---------- PRICE ROW -> PRESELECT SERVICE ---------- */
+  var serviceSelect = document.getElementById('b-service');
+  document.querySelectorAll('.price-row').forEach(function(row){
+    row.addEventListener('click', function(){
+      var s = row.getAttribute('data-service');
+      if (serviceSelect && s) {
+        for (var k = 0; k < serviceSelect.options.length; k++) {
+          if (serviceSelect.options[k].text === s) { serviceSelect.selectedIndex = k; break; }
+        }
+      }
+      var booking = document.getElementById('booking');
+      if (booking) booking.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      setTimeout(function(){ var n = document.getElementById('b-name'); if (n) n.focus({ preventScroll: true }); }, 420);
+    });
+  });
+
+  /* ---------- PHONE MASK ---------- */
+  var phoneInput = document.getElementById('b-phone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', function(){
+      var d = phoneInput.value.replace(/\D/g, '');
+      if (d[0] === '8') d = '7' + d.slice(1);
+      if (d && d[0] !== '7') d = '7' + d;
+      d = d.slice(0, 11);
+      var out = '';
+      if (d) out = '+7';
+      if (d.length > 1) out += ' (' + d.slice(1, 4);
+      if (d.length >= 5) out += ') ' + d.slice(4, 7);
+      if (d.length >= 8) out += '-' + d.slice(7, 9);
+      if (d.length >= 10) out += '-' + d.slice(9, 11);
+      phoneInput.value = out;
+    });
+  }
+
+  /* ---------- BOOKING FORM ---------- */
   var form = document.getElementById('bookForm');
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var name = form.querySelector('[name="name"]').value.trim();
-    document.getElementById('msg').textContent = '// Готово, ' + (name || 'друг') + '! Демо-форма — перезвоним в течение 15 минут.';
+    var msg = document.getElementById('msg');
+    var digits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+    if (digits.length !== 11) {
+      msg.classList.add('error');
+      msg.textContent = '// Проверь телефон: нужно 11 цифр.';
+      if (phoneInput) phoneInput.focus();
+      return;
+    }
+    msg.classList.remove('error');
+    msg.textContent = '// Готово, ' + (name || 'друг') + '! Демо-форма — перезвоним в течение 15 минут.';
     form.reset();
   });
 })();

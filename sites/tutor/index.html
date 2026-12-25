@@ -165,16 +165,44 @@ footer{padding:40px 0 28px;margin-top:32px;border-top:1px solid var(--line)}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
 .reveal.in{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ---------- DESIGN UPGRADE ---------- */
+.skip-link{position:fixed;left:12px;top:-64px;z-index:200;padding:10px 18px;border-radius:100px;background:var(--green);color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:top .3s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
+.top-nav{display:flex;align-items:center;gap:22px}
+.top-nav a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;letter-spacing:-.01em;transition:color .25s}
+.top-nav a:hover{color:var(--ink)}
+@media(max-width:900px){.top-nav{display:none}}
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-140px;top:-120px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(58,125,99,.12),transparent 68%);pointer-events:none}
+.hero-word{position:absolute;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--green-dark);background:var(--paper);border:1px solid var(--line);border-radius:100px;padding:6px 14px;opacity:.9;pointer-events:none;user-select:none;display:none;z-index:0}
+@media(min-width:1440px){.hero-word{display:inline-flex}}
+.hw-1{left:24px;top:20%;transform:rotate(-5deg)}
+.hw-2{left:24px;bottom:14%;transform:rotate(3deg)}
+.hw-3{right:24px;top:14%;transform:rotate(-3deg)}
+.bc-value .num{font-variant-numeric:tabular-nums}
+.faq-q[aria-expanded="true"] h4{color:var(--green-dark)}
 </style>
 </head>
 <body>
 
+<a class="skip-link" href="#formats">Перейти к содержанию</a>
+
 <header>
   <a href="#" class="brand"><span class="brand-dot">А</span><span>Анна · английский</span></a>
+  <nav class="top-nav" aria-label="Разделы">
+    <a href="#formats">Форматы</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#faq">Вопросы</a>
+  </nav>
   <a href="#signup" class="cta-pill">Записаться →</a>
 </header>
 
 <section class="hero">
+  <span class="hero-word hw-1" aria-hidden="true">speak</span>
+  <span class="hero-word hw-2" aria-hidden="true">listen</span>
+  <span class="hero-word hw-3" aria-hidden="true">practice</span>
   <div class="container">
     <div class="hero-grid">
       <div class="hero-left reveal">
@@ -184,8 +212,8 @@ footer{padding:40px 0 28px;margin-top:32px;border-top:1px solid var(--line)}
         <div><a href="#signup" class="cta-pill big">Пробный урок <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
       <div class="hero-bento reveal">
-        <div class="bento-card bc-1"><div class="bc-icon">🎯</div><div class="bc-label">Средний балл</div><div class="bc-value">62<em>/68</em></div><div class="bc-sub">ОГЭ 2025</div></div>
-        <div class="bento-card bc-2"><div class="bc-icon">👥</div><div class="bc-label">Учеников</div><div class="bc-value">34<em>+</em></div><div class="bc-sub">за 7 лет</div></div>
+        <div class="bento-card bc-1"><div class="bc-icon">🎯</div><div class="bc-label">Средний балл</div><div class="bc-value"><span class="num" data-count="62">62</span><em>/68</em></div><div class="bc-sub">ОГЭ 2025</div></div>
+        <div class="bento-card bc-2"><div class="bc-icon">👥</div><div class="bc-label">Учеников</div><div class="bc-value"><span class="num" data-count="34">34</span><em>+</em></div><div class="bc-sub">за 7 лет</div></div>
         <div class="bento-card bc-3"><div class="bc-avatar">А</div><div><div class="bc-name">Анна</div><div class="bc-sub">репетитор по английскому</div></div><div class="bc-role">7 лет<br>опыта</div></div>
         <div class="bento-card bc-4"><div class="bc-label">Ближайшие слоты</div><div class="bc-slots"><span class="slot">Пн · 19:00</span><span class="slot">Ср · 18:30</span><span class="slot">Сб · 11:00</span></div></div>
       </div>
@@ -282,8 +310,36 @@ footer{padding:40px 0 28px;margin-top:32px;border-top:1px solid var(--line)}
 
   document.querySelectorAll('.faq-item').forEach(function(item){
     var btn = item.querySelector('.faq-q');
-    btn.addEventListener('click', function(){ item.classList.toggle('open'); });
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', function(){
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
   });
+
+  /* ---------- COUNT-UP STATS ---------- */
+  var counters = document.querySelectorAll('[data-count]');
+  if (counters.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var runCount = function(el){
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      var t0 = null, dur = 900;
+      function step(ts){
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(step); else el.textContent = target;
+      }
+      el.textContent = '0';
+      requestAnimationFrame(step);
+    };
+    var cIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { runCount(en.target); cIO.unobserve(en.target); }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function(el){ cIO.observe(el); });
+  }
 
   var form = document.getElementById('signupForm');
   form.addEventListener('submit', function(e){

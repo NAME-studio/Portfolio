@@ -368,6 +368,29 @@
 section{content-visibility:auto;contain-intrinsic-size:1px 900px}
   .project-card,.app-card{contain:paint}
   #cursorRing{transition:transform .12s linear}
+
+  /* ---------- DESIGN UPGRADE ---------- */
+  .skip-link{position:fixed;left:16px;top:-64px;z-index:100000;padding:10px 18px;border-radius:100px;background:var(--accent);color:var(--bg);font-size:13px;font-weight:600;text-decoration:none;transition:top .3s var(--ease)}
+  .skip-link:focus{top:16px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .scroll-progress{position:fixed;left:0;top:0;right:0;height:2px;z-index:101;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+  .main-nav a.active{color:var(--ink)}
+  .main-nav a.active::after{width:100%}
+  .mobile-bottom-nav a.active{color:var(--ink);background:rgba(212,255,58,.12)}
+  .hero-bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(244,244,240,.09) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:linear-gradient(to bottom,black,transparent 78%);mask-image:linear-gradient(to bottom,black,transparent 78%);opacity:.55}
+  .hero-scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);z-index:3;pointer-events:none}
+  .hero-scroll i{display:block;width:1px;height:34px;background:linear-gradient(to bottom,var(--accent),transparent);transform-origin:top;animation:scroll-line 2.2s var(--ease) infinite}
+  @keyframes scroll-line{0%{transform:scaleY(0);opacity:0}35%{opacity:1}70%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+  @media(max-width:720px){.hero-scroll{display:none}}
+  .pc-preview::after{content:"Открыть сайт →";position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) translateY(8px);padding:10px 18px;border-radius:100px;background:var(--accent);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:.02em;opacity:0;transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;white-space:nowrap}
+  @media(hover:hover){.project-card:hover .pc-preview::after{opacity:1;transform:translate(-50%,-50%) translateY(0)}}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .to-top{position:fixed;right:28px;bottom:28px;z-index:95;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-2);background:rgba(17,17,17,.85);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s,background .3s,color .3s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+  .to-top:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .to-top svg{width:16px;height:16px}
+  @media(max-width:920px){.to-top{right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:42px;height:42px}}
+  @media(prefers-reduced-motion:reduce){.hero-scroll i{animation:none}.to-top{transition:opacity .2s}}
 </style>
 <link rel="canonical" href="https://name-studio.github.io/Portfolio/">
 <meta property="og:type" content="website">
@@ -380,6 +403,9 @@ section{content-visibility:auto;contain-intrinsic-size:1px 900px}
 <meta name="twitter:description" content="Сайты и приложения: кофейня, барбершоп, репетитор, Aniverse — каталог аниме.">
 </head>
 <body>
+
+<a class="skip-link" href="#projects">Перейти к работам</a>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
 <div class="loader" id="loader"><div class="loader-inner"><div class="loader-mark"></div><div class="loader-text">Загрузка <span>портфолио</span></div></div></div>
 <noscript><style>.loader{display:none !important}</style></noscript>
@@ -420,6 +446,7 @@ section{content-visibility:auto;contain-intrinsic-size:1px 900px}
       </div>
     </div>
   </div>
+  <div class="hero-scroll" aria-hidden="true"><span>Листайте</span><i></i></div>
 </section>
 
 <div class="marquee">
@@ -675,6 +702,10 @@ section{content-visibility:auto;contain-intrinsic-size:1px 900px}
   </div>
 </footer>
 
+<button class="to-top" id="toTop" type="button" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
 <nav class="mobile-bottom-nav" aria-label="Разделы портфолио">
   <a href="#projects">Работы</a>
   <a href="#about">Обо мне</a>
@@ -765,6 +796,35 @@ section{content-visibility:auto;contain-intrinsic-size:1px 900px}
       });
     }, { passive: true });
   }
+
+  /* ---------- SCROLL PROGRESS + TO TOP + SCROLL SPY ---------- */
+  var progress = document.getElementById('scrollProgress');
+  var toTop = document.getElementById('toTop');
+  var spyLinks = Array.prototype.slice.call(document.querySelectorAll('.main-nav a, .mobile-bottom-nav a'));
+  var spyIds = ['projects','about','skills','prices','process','apps','contact'];
+  function setActive(id){
+    spyLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+  }
+  function onScrollUI(){
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    if (progress) progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0) + ')';
+    if (toTop) toTop.classList.toggle('show', window.scrollY > 600);
+    var probe = window.scrollY + window.innerHeight * 0.42;
+    var current = '';
+    spyIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && el.offsetTop <= probe) current = id;
+    });
+    setActive(current);
+  }
+  window.addEventListener('scroll', onScrollUI, { passive: true });
+  window.addEventListener('resize', onScrollUI);
+  onScrollUI();
+  if (toTop) toTop.addEventListener('click', function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
 })();
 </script>
 <script type="application/ld+json">

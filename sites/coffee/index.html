@@ -160,9 +160,27 @@ h1 .line.italic{font-style:italic;color:var(--rust);padding-left:12%}
 .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
 .reveal.in{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ---------- DESIGN UPGRADE ---------- */
+.skip-link{position:fixed;left:12px;top:-64px;z-index:200;padding:10px 18px;border-radius:100px;background:var(--rust);color:var(--paper);font-size:13px;font-weight:600;text-decoration:none;transition:top .3s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:6px}
+.hero-status{display:inline-flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#4f8a5b;box-shadow:0 0 0 4px rgba(79,138,91,.16);flex-shrink:0}
+.hero-status.closed .status-dot{background:var(--rust);box-shadow:0 0 0 4px rgba(184,92,56,.16)}
+.hero-photo,.photo-strip figure,.hall-tile{background:linear-gradient(135deg,var(--paper-3),var(--paper-2))}
+.hero-photo img,.photo-strip img,.hall-tile img{color:var(--muted)}
+.rail-nav a.active{color:var(--rust)}
+.mobile-nav a.active{color:var(--rust)}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:26px}
+.link-ghost{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1px solid var(--rust);border-radius:100px;color:var(--rust);text-decoration:none;font-size:14.5px;font-weight:500;letter-spacing:.02em;transition:background .3s,color .3s}
+.link-ghost:hover{background:var(--rust);color:var(--paper)}
+@media(hover:hover){.menu-group li{transition:background .3s ease,padding .3s ease,border-radius .3s ease}.menu-group li:hover{background:var(--paper-2);padding-left:8px;padding-right:8px;border-radius:6px}}
 </style>
 </head>
 <body>
+
+<a class="skip-link" href="#about">Перейти к содержанию</a>
 
 <aside class="rail" aria-label="Навигация">
   <div class="rail-brand">Тёплый<em>Пар</em></div>
@@ -189,7 +207,7 @@ h1 .line.italic{font-style:italic;color:var(--rust);padding-left:12%}
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <div class="hero-meta"><span>01 — Кофейня</span><span>центр города</span></div>
+        <div class="hero-meta"><span>01 — Кофейня · центр города</span><span class="hero-status" id="openStatus"><span class="status-dot"></span><span class="status-text">Открыто до 21:00</span></span></div>
         <h1 class="reveal">
           <span class="line">Медленный</span>
           <span class="line italic">кофе</span>
@@ -197,7 +215,10 @@ h1 .line.italic{font-style:italic;color:var(--rust);padding-left:12%}
         </h1>
         <div class="hero-bottom reveal">
           <p>Обжариваем небольшими партиями, печём утром, наливаем не спеша. Тихое место в центре, где можно поработать или просто посидеть.</p>
-          <a href="#menu" class="link-arrow">Смотреть меню →</a>
+          <div class="hero-actions">
+            <a href="#menu" class="link-arrow">Смотреть меню →</a>
+            <a href="tel:+79000000000" class="link-ghost">Забронировать столик</a>
+          </div>
         </div>
       </div>
       <figure class="hero-photo reveal">
@@ -305,6 +326,51 @@ h1 .line.italic{font-style:italic;color:var(--rust);padding-left:12%}
     reveals.forEach(function(el){ io.observe(el); });
   } else {
     reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- OPEN / CLOSED STATUS ---------- */
+  (function(){
+    var el = document.getElementById('openStatus');
+    if (!el) return;
+    var now = new Date();
+    var d = now.getDay();
+    var mins = now.getHours() * 60 + now.getMinutes();
+    var weekend = (d === 0 || d === 6);
+    var open = weekend ? 9 * 60 : 8 * 60;
+    var close = weekend ? 22 * 60 : 21 * 60;
+    var closed = false;
+    var text;
+    if (mins >= open && mins < close) {
+      text = 'Открыто до ' + (weekend ? '22:00' : '21:00');
+    } else {
+      closed = true;
+      if (mins < open) {
+        text = 'Закрыто · откроемся в ' + (weekend ? '9:00' : '8:00');
+      } else {
+        var nd = (d + 1) % 7;
+        var nextWeekend = (nd === 0 || nd === 6);
+        text = 'Закрыто · откроемся завтра в ' + (nextWeekend ? '9:00' : '8:00');
+      }
+    }
+    el.classList.toggle('closed', closed);
+    var t = el.querySelector('.status-text');
+    if (t) t.textContent = text;
+  })();
+
+  /* ---------- SCROLL SPY ---------- */
+  var spyLinks = Array.prototype.slice.call(document.querySelectorAll('.rail-nav a, .mobile-nav a'));
+  var spySections = ['about', 'menu', 'hall', 'contact']
+    .map(function(id){ return document.getElementById(id); })
+    .filter(Boolean);
+  if ('IntersectionObserver' in window && spySections.length) {
+    var spyIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var id = en.target.id;
+        spyLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    spySections.forEach(function(s){ spyIO.observe(s); });
   }
 })();
 </script>
