@@ -81,4 +81,4 @@ open index.html       # macOS
 
 ---
 
-<sub>© NAME studio · Ярослав</sub>
+<sub>© NAME studio</sub>
